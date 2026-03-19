@@ -18,9 +18,17 @@ import {
 } from "lucide-react";
 import { Inter } from "next/font/google";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import {
+  CLIENT_COOKIE_NAME,
+  COOKIE_ACTIVE_VALUE,
+  PROVIDER_COOKIE_NAME,
+  getRoleFromCookieMap,
+  getRoleHomePath,
+  type UserRole,
+} from "@/lib/auth-session";
 
 const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700"] });
 
@@ -69,6 +77,7 @@ function getPasswordStrength(password: string) {
 }
 
 function AuthPageContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const roleParam = searchParams.get("role");
   const tabParam = searchParams.get("tab");
@@ -161,6 +170,44 @@ function AuthPageContent() {
   const signupEmail = signupForm.watch("email");
   const passwordStrength = getPasswordStrength(signupPassword || "");
 
+  const readSessionRoleFromCookies = (): UserRole | null => {
+    if (typeof document === "undefined") return null;
+    const cookieMap = Object.fromEntries(
+      document.cookie
+        .split(";")
+        .map((part) => part.trim())
+        .filter(Boolean)
+        .map((part) => {
+          const [key, ...rest] = part.split("=");
+          return [key, decodeURIComponent(rest.join("="))];
+        })
+    );
+
+    return getRoleFromCookieMap(cookieMap);
+  };
+
+  const persistAuthSession = (nextRole: UserRole, rememberMe?: boolean) => {
+    const secure = window.location.protocol === "https:" ? "; Secure" : "";
+    const expiry = rememberMe ? "; Max-Age=2592000" : "";
+    const clear = "; Max-Age=0";
+
+    if (nextRole === "client") {
+      document.cookie = `${CLIENT_COOKIE_NAME}=${COOKIE_ACTIVE_VALUE}; Path=/; SameSite=Lax${expiry}${secure}`;
+      document.cookie = `${PROVIDER_COOKIE_NAME}=; Path=/; SameSite=Lax${clear}${secure}`;
+      return;
+    }
+
+    document.cookie = `${PROVIDER_COOKIE_NAME}=${COOKIE_ACTIVE_VALUE}; Path=/; SameSite=Lax${expiry}${secure}`;
+    document.cookie = `${CLIENT_COOKIE_NAME}=; Path=/; SameSite=Lax${clear}${secure}`;
+  };
+
+  useEffect(() => {
+    const existingRole = readSessionRoleFromCookies();
+    if (existingRole) {
+      router.replace(getRoleHomePath(existingRole));
+    }
+  }, [router]);
+
   useEffect(() => {
     if (activeTab !== "signup") return;
     if (!signupEmail || !signupEmail.includes("@")) {
@@ -192,15 +239,17 @@ function AuthPageContent() {
   };
 
   const onSignupValid = async (data: SignupFormValues) => {
+    const nextRole: UserRole = role ?? "client";
     setIsLoading(true);
     await new Promise((resolve) => setTimeout(resolve, 1500));
+    persistAuthSession(nextRole, true);
     setIsLoading(false);
     setIsSuccess(true);
     console.log("Form submitted:", data);
     setTimeout(() => {
-      console.log("Would navigate to /dashboard");
+      router.replace(getRoleHomePath(nextRole));
       setIsSuccess(false);
-    }, 1000);
+    }, 450);
   };
 
   const onSignupInvalid = () => {
@@ -209,15 +258,17 @@ function AuthPageContent() {
   };
 
   const onLoginValid = async (data: LoginFormValues) => {
+    const nextRole: UserRole = role ?? readSessionRoleFromCookies() ?? "client";
     setIsLoading(true);
     await new Promise((resolve) => setTimeout(resolve, 1500));
+    persistAuthSession(nextRole, data.rememberMe);
     setIsLoading(false);
     setIsSuccess(true);
     console.log("Form submitted:", data);
     setTimeout(() => {
-      console.log("Would navigate to /dashboard");
+      router.replace(getRoleHomePath(nextRole));
       setIsSuccess(false);
-    }, 1000);
+    }, 450);
   };
 
   const onLoginInvalid = () => {

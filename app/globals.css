@@ -62,3 +62,113 @@ body {
 .teal-glow {
   box-shadow: 0 0 24px rgba(0, 191, 166, 0.25);
 }
+
+@keyframes shimmer {
+  0% {
+    background-position: -400px 0;
+  }
+  100% {
+    background-position: 400px 0;
+  }
+}
+
+.craftr-shimmer {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 800px 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+.craftr-scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.craftr-scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+.craftr-filter-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #00bfa6 transparent;
+}
+
+.craftr-filter-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.craftr-filter-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.craftr-filter-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: #00bfa6;
+}
+
+.craftr-range-input {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: #e2e8f0;
+}
+
+.craftr-range-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid #00bfa6;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  transition: transform 150ms ease;
+}
+
+.craftr-range-input::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+}
+
+.craftr-range-input::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid #00bfa6;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  transition: transform 150ms ease;
+}
+
+.craftr-range-input::-moz-range-thumb:hover {
+  transform: scale(1.1);
+}
+
+.craftr-range-overlay {
+  position: relative;
+  background: transparent;
+}
+
+.leaflet-container {
+  font-family: var(--font-inter), sans-serif;
+}
+
+.leaflet-popup-content-wrapper {
+  padding: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.leaflet-popup-content {
+  margin: 0;
+}
+
+.leaflet-popup-tip {
+  background: #ffffff;
+}
+
+.leaflet-popup-close-button {
+  color: #64748b !important;
+  font-size: 18px !important;
+}
